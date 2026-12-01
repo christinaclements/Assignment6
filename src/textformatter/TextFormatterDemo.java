@@ -1,6 +1,7 @@
 package textformatter;
 
 import textformatter.strategy.HtmlFormatter;
+import textformatter.strategy.MarkdownFormatter;
 import textformatter.strategy.PlainTextFormatter;
 
 /**
@@ -26,5 +27,10 @@ public class TextFormatterDemo {
         htmlEditor.setContent(TITLE, BODY);
         System.out.println("\n=== " + htmlEditor.getFormatter().getName() + " ===");
         System.out.println(htmlEditor.preview());
+
+        DocumentEditor markdownEditor = new DocumentEditor(new MarkdownFormatter());
+        markdownEditor.setContent(TITLE, BODY);
+        System.out.println("\n=== " + markdownEditor.getFormatter().getName() + " ===");
+        System.out.println(markdownEditor.preview());
     }
 }
