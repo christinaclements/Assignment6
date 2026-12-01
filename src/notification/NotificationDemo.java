@@ -78,6 +78,18 @@ public class NotificationDemo {
         sam.getPreferences().choose("push", "slack");
         service.notify(alex, "Payment received");
         service.notify(sam, "Payment received"); // sam has no device, push is skipped
+
+        section("Enabling and disabling channels");
+        service.disableChannel(alex, "email");
+        service.enableChannel(alex, "sms");
+        System.out.println("alex now has " + alex.getPreferences().getChannels()
+                + " (email enabled? " + alex.getPreferences().isEnabled("email") + ")");
+        service.notify(alex, "Weekly summary is ready");
+        try {
+            service.enableChannel(alex, "carrier-pigeon");
+        } catch (IllegalArgumentException e) {
+            System.out.println("Rejected: " + e.getMessage());
+        }
     }
 
     private static void section(String title) {

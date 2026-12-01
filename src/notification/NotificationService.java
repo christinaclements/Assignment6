@@ -41,6 +41,24 @@ public class NotificationService {
         buildNotifierFor(user).send(message);
     }
 
+    /**
+     * Turns a channel on for a user, checking first that the channel exists.
+     *
+     * @throws IllegalArgumentException if no such channel is registered
+     */
+    public void enableChannel(User user, String channelName) {
+        if (registry.find(channelName).isEmpty()) {
+            throw new IllegalArgumentException("Unknown channel '" + channelName
+                    + "'. Available: " + registry.getChannelNames());
+        }
+        user.getPreferences().enable(channelName);
+    }
+
+    /** Turns a channel off for a user. */
+    public void disableChannel(User user, String channelName) {
+        user.getPreferences().disable(channelName);
+    }
+
     public ChannelRegistry getRegistry() {
         return registry;
     }

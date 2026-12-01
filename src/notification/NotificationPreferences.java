@@ -20,6 +20,20 @@ public class NotificationPreferences {
         Arrays.stream(channelNames).map(String::toLowerCase).forEach(channels::add);
     }
 
+    /** Turns one channel on. Has no effect if it is already on. */
+    public void enable(String channelName) {
+        channels.add(channelName.toLowerCase());
+    }
+
+    /** Turns one channel off. Has no effect if it is already off. */
+    public void disable(String channelName) {
+        channels.remove(channelName.toLowerCase());
+    }
+
+    public boolean isEnabled(String channelName) {
+        return channels.contains(channelName.toLowerCase());
+    }
+
     /** The chosen channels, in the order they were chosen. */
     public List<String> getChannels() {
         return List.copyOf(channels);
