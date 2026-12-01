@@ -35,6 +35,14 @@ public class DocumentEditor {
         return formatter;
     }
 
+    /**
+     * Switches the formatting style at runtime. The document itself is not
+     * changed, so the user can preview the same content in any format.
+     */
+    public void setFormatter(FormatStrategy formatter) {
+        this.formatter = Objects.requireNonNull(formatter, "formatter");
+    }
+
     /** Returns the document formatted with the current strategy. */
     public String preview() {
         return formatter.format(document);

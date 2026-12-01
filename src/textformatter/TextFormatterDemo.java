@@ -1,8 +1,11 @@
 package textformatter;
 
+import textformatter.strategy.FormatStrategy;
 import textformatter.strategy.HtmlFormatter;
 import textformatter.strategy.MarkdownFormatter;
 import textformatter.strategy.PlainTextFormatter;
+
+import java.util.List;
 
 /**
  * Console demo for the Text Formatter system (Strategy pattern).
@@ -17,20 +20,18 @@ public class TextFormatterDemo {
             """;
 
     public static void main(String[] args) {
+        // One editor, one document: only the strategy changes.
         DocumentEditor editor = new DocumentEditor(new PlainTextFormatter());
         editor.setContent(TITLE, BODY);
 
-        System.out.println("=== " + editor.getFormatter().getName() + " ===");
-        System.out.println(editor.preview());
+        List<FormatStrategy> formats = List.of(
+                new PlainTextFormatter(), new HtmlFormatter(), new MarkdownFormatter());
 
-        DocumentEditor htmlEditor = new DocumentEditor(new HtmlFormatter());
-        htmlEditor.setContent(TITLE, BODY);
-        System.out.println("\n=== " + htmlEditor.getFormatter().getName() + " ===");
-        System.out.println(htmlEditor.preview());
-
-        DocumentEditor markdownEditor = new DocumentEditor(new MarkdownFormatter());
-        markdownEditor.setContent(TITLE, BODY);
-        System.out.println("\n=== " + markdownEditor.getFormatter().getName() + " ===");
-        System.out.println(markdownEditor.preview());
+        for (FormatStrategy format : formats) {
+            editor.setFormatter(format);
+            System.out.println("=== Preview: " + editor.getFormatter().getName() + " ===");
+            System.out.println(editor.preview());
+            System.out.println();
+        }
     }
 }
