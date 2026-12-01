@@ -2,6 +2,8 @@ package eventlogger;
 
 import eventlogger.destination.ConsoleDestination;
 import eventlogger.destination.LogDestination;
+import eventlogger.format.DefaultLogFormatter;
+import eventlogger.format.LogFormatter;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -39,9 +41,6 @@ public final class Logger {
     /** Every entry logged so far, oldest first. */
     private final List<LogEntry> history = new ArrayList<>();
 
-    private static final DateTimeFormatter TIMESTAMP_FORMAT =
-            DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss.SSS");
-
     private static final DateTimeFormatter ARCHIVE_NAME_FORMAT =
             DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss-SSS");
 
@@ -50,6 +49,9 @@ public final class Logger {
 
     /** Messages below this level are ignored. */
     private LogLevel minimumLevel = LogLevel.DEBUG;
+
+    /** Turns entries into text. */
+    private LogFormatter formatter = new DefaultLogFormatter();
 
     private Logger() {
         // Private: prevents instantiation from outside this class.
@@ -117,8 +119,7 @@ public final class Logger {
     }
 
     private String format(LogEntry entry) {
-        return entry.timestamp().format(TIMESTAMP_FORMAT) + " [" + entry.level() + "] ["
-                + entry.threadName() + "] " + entry.message();
+        return formatter.format(entry);
     }
 
     public void debug(String message) {
@@ -222,6 +223,15 @@ public final class Logger {
             destination.flush();
             destination.close();
         }
+    }
+
+    public LogFormatter getFormatter() {
+        return formatter;
+    }
+
+    /** Changes how every log line looks, for all destinations at once. */
+    public void setFormatter(LogFormatter formatter) {
+        this.formatter = Objects.requireNonNull(formatter, "formatter");
     }
 
     public LogLevel getMinimumLevel() {

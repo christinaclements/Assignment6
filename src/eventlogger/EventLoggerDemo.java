@@ -38,6 +38,9 @@ public class EventLoggerDemo {
         logger.warning("Disk usage at 85%");
         logger.error("Could not connect to database", new IllegalStateException("timeout"));
 
+        section("Message with a line break stays on one line");
+        logger.warning("First line\nsecond line");
+
         section("Only WARNING and above");
         logger.setMinimumLevel(LogLevel.WARNING);
         logger.info("This info message is filtered out");
