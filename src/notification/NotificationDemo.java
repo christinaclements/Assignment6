@@ -6,6 +6,7 @@ import notification.channel.SlackDecorator;
 import notification.channel.SmsDecorator;
 import notification.channel.WhatsAppDecorator;
 
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 
 /**
@@ -13,6 +14,8 @@ import java.util.List;
  * Channels are simulated by printing what would be sent.
  */
 public class NotificationDemo {
+
+    private static final DateTimeFormatter time_format = DateTimeFormatter.ofPattern("HH:mm:ss");
 
     public static void main(String[] args) {
         section("Basic notification");
@@ -89,6 +92,15 @@ public class NotificationDemo {
             service.enableChannel(alex, "carrier-pigeon");
         } catch (IllegalArgumentException e) {
             System.out.println("Rejected: " + e.getMessage());
+        }
+
+        section("Notification history");
+        for (User user : List.of(alex, sam)) {
+            System.out.println(user.getUsername() + ":");
+            for (NotificationRecord record : service.getHistoryFor(user)) {
+                System.out.printf("  %s  %-28s via %s%n",
+                        record.sentAt().format(time_format), record.message(), record.channels());
+            }
         }
     }
 

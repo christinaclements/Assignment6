@@ -1,5 +1,7 @@
 package notification;
 
+import java.time.LocalDateTime;
+import java.util.List;
 import java.util.Objects;
 
 /**
@@ -11,6 +13,7 @@ import java.util.Objects;
 public class NotificationService {
 
     private final ChannelRegistry registry;
+    private final NotificationHistory history = new NotificationHistory();
 
     public NotificationService(ChannelRegistry registry) {
         this.registry = Objects.requireNonNull(registry, "registry");
@@ -36,9 +39,24 @@ public class NotificationService {
         return notifier;
     }
 
-    /** Sends a message to the user through every channel they chose. */
+    /**
+     * Sends a message to the user through every channel they chose and
+     * records it in the history.
+     */
     public void notify(User user, String message) {
-        buildNotifierFor(user).send(message);
+        Notifier notifier = buildNotifierFor(user);
+        notifier.send(message);
+        history.add(new NotificationRecord(LocalDateTime.now(), user.getUsername(),
+                message, notifier.getChannels()));
+    }
+
+    /** Notifications previously sent to this user, oldest first. */
+    public List<NotificationRecord> getHistoryFor(User user) {
+        return history.forUser(user.getUsername());
+    }
+
+    public NotificationHistory getHistory() {
+        return history;
     }
 
     /**
