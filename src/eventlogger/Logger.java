@@ -1,5 +1,7 @@
 package eventlogger;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Objects;
 
 /**
@@ -17,6 +19,9 @@ public final class Logger {
     private static final class Holder {
         private static final Logger INSTANCE = new Logger();
     }
+
+    /** Every entry logged so far, oldest first. */
+    private final List<LogEntry> history = new ArrayList<>();
 
     /** Messages below this level are ignored. */
     private LogLevel minimumLevel = LogLevel.DEBUG;
@@ -36,7 +41,13 @@ public final class Logger {
         if (!level.isAtLeast(minimumLevel)) {
             return;
         }
-        System.out.println("[" + level + "] " + message);
+        LogEntry entry = new LogEntry(level, message);
+        history.add(entry);
+        System.out.println(format(entry));
+    }
+
+    private String format(LogEntry entry) {
+        return "[" + entry.level() + "] " + entry.message();
     }
 
     public void debug(String message) {
@@ -59,6 +70,27 @@ public final class Logger {
     public void error(String message, Throwable cause) {
         log(LogLevel.ERROR, message + " - " + cause.getClass().getSimpleName()
                 + ": " + cause.getMessage());
+    }
+
+    /** Returns a copy of every logged entry, oldest first. */
+    public List<LogEntry> getHistory() {
+        return List.copyOf(history);
+    }
+
+    /** Returns only the entries at the given level or more severe. */
+    public List<LogEntry> getHistory(LogLevel minimum) {
+        List<LogEntry> result = new ArrayList<>();
+        for (LogEntry entry : history) {
+            if (entry.level().isAtLeast(minimum)) {
+                result.add(entry);
+            }
+        }
+        return result;
+    }
+
+    /** Removes all entries from the in-memory history. */
+    public void clearHistory() {
+        history.clear();
     }
 
     public LogLevel getMinimumLevel() {

@@ -20,6 +20,16 @@ public class EventLoggerDemo {
         logger.info("This info message is filtered out");
         logger.warning("This warning is still shown");
         logger.setMinimumLevel(LogLevel.DEBUG);
+
+        section("History (" + logger.getHistory().size() + " entries)");
+        for (LogEntry entry : logger.getHistory()) {
+            System.out.println("  " + entry.level() + ": " + entry.message());
+        }
+
+        section("History filtered to WARNING and above");
+        for (LogEntry entry : logger.getHistory(LogLevel.WARNING)) {
+            System.out.println("  " + entry.level() + ": " + entry.message());
+        }
     }
 
     private static void section(String title) {
