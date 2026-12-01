@@ -1,13 +1,10 @@
 package textformatter;
 
 import textformatter.strategy.FormatStrategy;
-import textformatter.strategy.HtmlFormatter;
-import textformatter.strategy.MarkdownFormatter;
-import textformatter.strategy.PlainTextFormatter;
+import textformatter.strategy.JsonFormatter;
 
 import java.io.IOException;
 import java.nio.file.Path;
-import java.util.List;
 
 /**
  * Console demo for the Text Formatter system (Strategy pattern).
@@ -22,14 +19,16 @@ public class TextFormatterDemo {
             """;
 
     public static void main(String[] args) throws IOException {
+        FormatterRegistry registry = FormatterRegistry.withDefaults();
+
+        // A new style is added from the outside; the editor is untouched.
+        registry.register(new JsonFormatter());
+
         // One editor, one document: only the strategy changes.
-        DocumentEditor editor = new DocumentEditor(new PlainTextFormatter());
+        DocumentEditor editor = new DocumentEditor(registry.getAll().get(0));
         editor.setContent(TITLE, BODY);
 
-        List<FormatStrategy> formats = List.of(
-                new PlainTextFormatter(), new HtmlFormatter(), new MarkdownFormatter());
-
-        for (FormatStrategy format : formats) {
+        for (FormatStrategy format : registry.getAll()) {
             editor.setFormatter(format);
             System.out.println("=== Preview: " + editor.getFormatter().getName() + " ===");
             System.out.println(editor.preview());
@@ -37,7 +36,7 @@ public class TextFormatterDemo {
         }
 
         // Save the document in the format the user chose.
-        editor.setFormatter(new HtmlFormatter());
+        editor.setFormatter(registry.find("html").orElseThrow());
         Path saved = editor.save(Path.of("exports"), "design-patterns-notes");
         System.out.println("Saved " + editor.getFormatter().getName() + " document to " + saved);
     }
