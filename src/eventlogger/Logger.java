@@ -56,6 +56,11 @@ public final class Logger {
         }
     }
 
+    /** Adds another place for log entries to be written. */
+    public void addDestination(LogDestination destination) {
+        destinations.add(Objects.requireNonNull(destination, "destination"));
+    }
+
     /** Pushes any buffered output of every destination. */
     public void flush() {
         for (LogDestination destination : destinations) {
