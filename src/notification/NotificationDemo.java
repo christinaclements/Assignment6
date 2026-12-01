@@ -1,6 +1,7 @@
 package notification;
 
 import notification.channel.EmailDecorator;
+import notification.channel.SlackDecorator;
 import notification.channel.SmsDecorator;
 
 /**
@@ -21,6 +22,10 @@ public class NotificationDemo {
         section("Email notification");
         Notifier email = new EmailDecorator(new BasicNotifier("alex"), "alex@example.com");
         email.send("Your monthly account statement is ready to view");
+
+        section("Slack notification");
+        Notifier slack = new SlackDecorator(new BasicNotifier("alex"), "#dev-team");
+        slack.send("Build 42 deployed to staging");
     }
 
     private static void section(String title) {
