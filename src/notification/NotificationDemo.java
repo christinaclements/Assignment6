@@ -3,6 +3,7 @@ package notification;
 import notification.channel.EmailDecorator;
 import notification.channel.SlackDecorator;
 import notification.channel.SmsDecorator;
+import notification.channel.WhatsAppDecorator;
 
 import java.util.List;
 
@@ -56,6 +57,13 @@ public class NotificationDemo {
             System.out.println(user.getUsername() + " prefers " + user.getPreferences().getChannels());
             service.notify(user, "New version 2.0 is available");
         }
+
+        section("Adding a new channel (WhatsApp) at runtime");
+        service.getRegistry().register("whatsapp",
+                (inner, user) -> new WhatsAppDecorator(inner, user.getPhoneNumber()));
+        System.out.println("Available channels: " + service.getRegistry().getChannelNames());
+        sam.getPreferences().choose("slack", "whatsapp");
+        service.notify(sam, "Your order has shipped");
     }
 
     private static void section(String title) {
