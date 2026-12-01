@@ -77,6 +77,34 @@ public final class Logger {
         destinations.add(Objects.requireNonNull(destination, "destination"));
     }
 
+    /**
+     * Stops writing to a destination. The destination is flushed first but
+     * not closed, so the caller can still reuse it.
+     *
+     * @return true if the destination was in use
+     */
+    public boolean removeDestination(LogDestination destination) {
+        destination.flush();
+        return destinations.remove(destination);
+    }
+
+    /**
+     * Replaces all destinations at once, e.g. after reading a config file.
+     * Old destinations are flushed but not closed.
+     */
+    public void setDestinations(List<LogDestination> newDestinations) {
+        flush();
+        destinations.clear();
+        for (LogDestination destination : newDestinations) {
+            addDestination(destination);
+        }
+    }
+
+    /** Returns the destinations currently in use. */
+    public List<LogDestination> getDestinations() {
+        return List.copyOf(destinations);
+    }
+
     /** Pushes any buffered output of every destination. */
     public void flush() {
         for (LogDestination destination : destinations) {

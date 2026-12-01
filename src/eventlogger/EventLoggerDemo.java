@@ -1,11 +1,20 @@
 package eventlogger;
 
+import com.sun.net.httpserver.HttpServer;
+import eventlogger.destination.ConsoleDestination;
 import eventlogger.destination.FileDestination;
+import eventlogger.destination.RemoteDestination;
 
 import java.io.IOException;
+import java.net.InetSocketAddress;
+import java.net.URI;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Duration;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.concurrent.CopyOnWriteArrayList;
 
 /**
  * Console demo for the Event Logger system (Singleton pattern).
@@ -61,7 +70,48 @@ public class EventLoggerDemo {
             System.out.println("Archive files now in " + ARCHIVE_DIR + ": " + files.count());
         }
 
+        section("Changing destinations at runtime");
+        List<String> received = new CopyOnWriteArrayList<>();
+        HttpServer server = startFakeLogServer(received);
+        URI endpoint = URI.create("http://127.0.0.1:" + server.getAddress().getPort() + "/logs");
+
+        ConsoleDestination console = new ConsoleDestination();
+        logger.setDestinations(List.of(console, new RemoteDestination(endpoint)));
+        printDestinations(logger);
+        logger.info("Sent to the console and to the remote server");
+        logger.error("Remote servers get errors too");
+        System.out.println("Remote server received " + received.size() + " entries: " + received);
+
+        logger.removeDestination(console);
+        printDestinations(logger);
+        logger.info("Only the remote server sees this one");
+        System.out.println("Remote server received " + received.size() + " entries in total");
+        server.stop(0);
+
+        logger.setDestinations(List.of(console, file));
         logger.shutdown();
+    }
+
+    private static void printDestinations(Logger logger) {
+        List<String> names = new ArrayList<>();
+        logger.getDestinations().forEach(d -> names.add(d.getName()));
+        System.out.println("Active destinations: " + names);
+    }
+
+    /**
+     * Starts a tiny local HTTP server that stands in for a real log server,
+     * so the remote destination can be demonstrated without network access.
+     */
+    private static HttpServer startFakeLogServer(List<String> received) throws IOException {
+        HttpServer server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
+        server.createContext("/logs", exchange -> {
+            try (exchange) {
+                received.add(new String(exchange.getRequestBody().readAllBytes(), StandardCharsets.UTF_8));
+                exchange.sendResponseHeaders(204, -1);
+            }
+        });
+        server.start();
+        return server;
     }
 
     private static void sleep(long millis) {
