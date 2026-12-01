@@ -24,4 +24,7 @@ public class SmsDecorator extends NotifierDecorator {
                 : message;
         System.out.println("  [SMS -> " + phoneNumber + "] " + text);
     }
+    public String getChannelName() {
+        return "SMS";
+    }
 }

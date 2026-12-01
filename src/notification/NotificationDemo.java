@@ -26,6 +26,22 @@ public class NotificationDemo {
         section("Slack notification");
         Notifier slack = new SlackDecorator(new BasicNotifier("alex"), "#dev-team");
         slack.send("Build 42 deployed to staging");
+
+        section("SMS + Email at the same time");
+        Notifier smsAndEmail = new EmailDecorator(
+                new SmsDecorator(new BasicNotifier("alex"), "+1 615-555-0142"),
+                "alex@example.com");
+        System.out.println("Channels: " + smsAndEmail.getChannels());
+        smsAndEmail.send("Suspicious login blocked");
+
+        section("Every channel at once");
+        Notifier everything = new SlackDecorator(
+                new EmailDecorator(
+                        new SmsDecorator(new BasicNotifier("alex"), "+1 615-555-0142"),
+                        "alex@example.com"),
+                "@alex");
+        System.out.println("Channels: " + everything.getChannels());
+        everything.send("Server is down");
     }
 
     private static void section(String title) {

@@ -2,6 +2,8 @@ package notification.channel;
 
 import notification.Notifier;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Objects;
 
 /**
@@ -10,8 +12,8 @@ import java.util.Objects;
  * (the one it wraps). When asked to send, it first lets the wrapped
  * notifier send, then adds its own channel on top. Because of that,
  * decorators can be stacked in any number and order at runtime.
- * Subclasses only implement deliver(String), the part that is
- * specific to their channel.
+ * Subclasses only implement deliver(String) and
+ * getChannelName(), parts that are specific to their channel.
  */
 public abstract class NotifierDecorator implements Notifier {
 
@@ -26,6 +28,15 @@ public abstract class NotifierDecorator implements Notifier {
         deliver(message);
     }
 
+    public final List<String> getChannels() {
+        List<String> channels = new ArrayList<>(wrapped.getChannels());
+        channels.add(getChannelName());
+        return channels;
+    }
+
     /** Sends the message through this decorator's own channel. */
     protected abstract void deliver(String message);
+
+    /** Display name of this decorator's channel, e.g. "SMS". */
+    public abstract String getChannelName();
 }

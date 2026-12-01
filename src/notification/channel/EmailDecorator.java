@@ -34,4 +34,7 @@ public class EmailDecorator extends NotifierDecorator {
     private static String subjectFrom(String message) {
         return message.length() <= 40 ? message : message.substring(0, 37) + "...";
     }
+    public String getChannelName() {
+        return "Email";
+    }
 }

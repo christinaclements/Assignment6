@@ -22,4 +22,7 @@ public class SlackDecorator extends NotifierDecorator {
     protected void deliver(String message) {
         System.out.println("  [Slack -> " + slackTarget + "] :bell: " + message);
     }
+    public String getChannelName() {
+        return "Slack";
+    }
 }
