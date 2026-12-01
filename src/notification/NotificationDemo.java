@@ -1,6 +1,7 @@
 package notification;
 
 import notification.channel.EmailDecorator;
+import notification.channel.PushNotificationDecorator;
 import notification.channel.SlackDecorator;
 import notification.channel.SmsDecorator;
 import notification.channel.WhatsAppDecorator;
@@ -48,8 +49,14 @@ public class NotificationDemo {
 
         section("Users choose their own channels");
         NotificationService service = new NotificationService(ChannelRegistry.withDefaults());
-        User alex = new User("alex", "+1 615-555-0142", "alex@example.com", "@alex");
-        User sam = new User("sam", "+1 615-555-0199", "sam@example.com", "@sam");
+        User alex = new User("alex")
+                .withContact("phone", "+1 615-555-0142")
+                .withContact("email", "alex@example.com")
+                .withContact("slack", "@alex");
+        User sam = new User("sam")
+                .withContact("phone", "+1 615-555-0199")
+                .withContact("email", "sam@example.com")
+                .withContact("slack", "@sam");
         alex.getPreferences().choose("sms", "email");
         sam.getPreferences().choose("slack");
 
@@ -59,11 +66,18 @@ public class NotificationDemo {
         }
 
         section("Adding a new channel (WhatsApp) at runtime");
-        service.getRegistry().register("whatsapp",
-                (inner, user) -> new WhatsAppDecorator(inner, user.getPhoneNumber()));
+        service.getRegistry().register("whatsapp", "phone", WhatsAppDecorator::new);
         System.out.println("Available channels: " + service.getRegistry().getChannelNames());
         sam.getPreferences().choose("slack", "whatsapp");
         service.notify(sam, "Your order has shipped");
+
+        section("Reusing the same channels for a new kind of contact (Push)");
+        service.getRegistry().register("push", "device", PushNotificationDecorator::new);
+        alex.withContact("device", "a1b2-c3d4");
+        alex.getPreferences().choose("push", "email");
+        sam.getPreferences().choose("push", "slack");
+        service.notify(alex, "Payment received");
+        service.notify(sam, "Payment received"); // sam has no device, push is skipped
     }
 
     private static void section(String title) {

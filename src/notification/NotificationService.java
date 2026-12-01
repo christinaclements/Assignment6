@@ -20,12 +20,18 @@ public class NotificationService {
     public Notifier buildNotifierFor(User user) {
         Notifier notifier = new BasicNotifier(user.getUsername());
         for (String channel : user.getPreferences().getChannels()) {
-            ChannelRegistry.ChannelFactory factory = registry.find(channel).orElse(null);
-            if (factory == null) {
+            ChannelRegistry.ChannelDefinition definition = registry.find(channel).orElse(null);
+            if (definition == null) {
                 System.out.println("  (skipping unknown channel '" + channel + "')");
                 continue;
             }
-            notifier = factory.wrap(notifier, user);
+            String contact = user.getContact(definition.contactType()).orElse(null);
+            if (contact == null) {
+                System.out.println("  (skipping " + channel + ": " + user.getUsername()
+                        + " has no '" + definition.contactType() + "' contact)");
+                continue;
+            }
+            notifier = definition.factory().wrap(notifier, contact);
         }
         return notifier;
     }
