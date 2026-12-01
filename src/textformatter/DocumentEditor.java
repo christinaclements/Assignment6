@@ -3,6 +3,10 @@ package textformatter;
 import textformatter.model.Document;
 import textformatter.strategy.FormatStrategy;
 
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.List;
 import java.util.Objects;
 
@@ -46,5 +50,20 @@ public class DocumentEditor {
     /** Returns the document formatted with the current strategy. */
     public String preview() {
         return formatter.format(document);
+    }
+
+    /**
+     * Saves the document in the currently selected format.
+     *
+     * @param directory folder to save into (created if it does not exist)
+     * @param baseName  file name without extension; the extension is
+     *                  supplied by the current strategy
+     * @return the path of the saved file
+     */
+    public Path save(Path directory, String baseName) throws IOException {
+        Files.createDirectories(directory);
+        Path file = directory.resolve(baseName + "." + formatter.getFileExtension());
+        Files.writeString(file, preview(), StandardCharsets.UTF_8);
+        return file;
     }
 }

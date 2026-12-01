@@ -5,6 +5,8 @@ import textformatter.strategy.HtmlFormatter;
 import textformatter.strategy.MarkdownFormatter;
 import textformatter.strategy.PlainTextFormatter;
 
+import java.io.IOException;
+import java.nio.file.Path;
 import java.util.List;
 
 /**
@@ -19,7 +21,7 @@ public class TextFormatterDemo {
             Each format is its own class, so the editor stays **simple** & clean.
             """;
 
-    public static void main(String[] args) {
+    public static void main(String[] args) throws IOException {
         // One editor, one document: only the strategy changes.
         DocumentEditor editor = new DocumentEditor(new PlainTextFormatter());
         editor.setContent(TITLE, BODY);
@@ -33,5 +35,10 @@ public class TextFormatterDemo {
             System.out.println(editor.preview());
             System.out.println();
         }
+
+        // Save the document in the format the user chose.
+        editor.setFormatter(new HtmlFormatter());
+        Path saved = editor.save(Path.of("exports"), "design-patterns-notes");
+        System.out.println("Saved " + editor.getFormatter().getName() + " document to " + saved);
     }
 }
