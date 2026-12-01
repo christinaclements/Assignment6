@@ -4,6 +4,8 @@ import notification.channel.EmailDecorator;
 import notification.channel.SlackDecorator;
 import notification.channel.SmsDecorator;
 
+import java.util.List;
+
 /**
  * Console demo for the Notification System (Decorator pattern).
  * Channels are simulated by printing what would be sent.
@@ -42,6 +44,18 @@ public class NotificationDemo {
                 "@alex");
         System.out.println("Channels: " + everything.getChannels());
         everything.send("Server is down");
+
+        section("Users choose their own channels");
+        NotificationService service = new NotificationService(ChannelRegistry.withDefaults());
+        User alex = new User("alex", "+1 615-555-0142", "alex@example.com", "@alex");
+        User sam = new User("sam", "+1 615-555-0199", "sam@example.com", "@sam");
+        alex.getPreferences().choose("sms", "email");
+        sam.getPreferences().choose("slack");
+
+        for (User user : List.of(alex, sam)) {
+            System.out.println(user.getUsername() + " prefers " + user.getPreferences().getChannels());
+            service.notify(user, "New version 2.0 is available");
+        }
     }
 
     private static void section(String title) {
