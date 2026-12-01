@@ -1,5 +1,6 @@
 package notification;
 
+import notification.channel.EmailDecorator;
 import notification.channel.SmsDecorator;
 
 /**
@@ -16,6 +17,10 @@ public class NotificationDemo {
         section("SMS notification");
         Notifier sms = new SmsDecorator(new BasicNotifier("alex"), "+1 615-555-0142");
         sms.send("Your password was changed");
+
+        section("Email notification");
+        Notifier email = new EmailDecorator(new BasicNotifier("alex"), "alex@example.com");
+        email.send("Your monthly account statement is ready to view");
     }
 
     private static void section(String title) {
