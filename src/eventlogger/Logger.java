@@ -1,5 +1,8 @@
 package eventlogger;
 
+import eventlogger.destination.ConsoleDestination;
+import eventlogger.destination.LogDestination;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
@@ -20,6 +23,9 @@ public final class Logger {
         private static final Logger INSTANCE = new Logger();
     }
 
+    /** Where log entries are written. Starts with the console. */
+    private final List<LogDestination> destinations = new ArrayList<>();
+
     /** Every entry logged so far, oldest first. */
     private final List<LogEntry> history = new ArrayList<>();
 
@@ -27,7 +33,8 @@ public final class Logger {
     private LogLevel minimumLevel = LogLevel.DEBUG;
 
     private Logger() {
-        // Prevent instantiation from outside this class.
+        // Private: prevents instantiation from outside this class.
+        destinations.add(new ConsoleDestination());
     }
 
     /** Returns the single, application-wide logger. */
@@ -43,7 +50,17 @@ public final class Logger {
         }
         LogEntry entry = new LogEntry(level, message);
         history.add(entry);
-        System.out.println(format(entry));
+        String line = format(entry);
+        for (LogDestination destination : destinations) {
+            destination.write(entry, line);
+        }
+    }
+
+    /** Pushes any buffered output of every destination. */
+    public void flush() {
+        for (LogDestination destination : destinations) {
+            destination.flush();
+        }
     }
 
     private String format(LogEntry entry) {
