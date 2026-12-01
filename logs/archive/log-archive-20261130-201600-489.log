@@ -1,0 +1,5 @@
+[DEBUG] Loading configuration
+[INFO] Application started
+[WARNING] Disk usage at 85%
+[ERROR] Could not connect to database - IllegalStateException: timeout
+[WARNING] This warning is still shown

@@ -5,6 +5,7 @@ import eventlogger.destination.FileDestination;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.Duration;
 
 /**
  * Console demo for the Event Logger system (Singleton pattern).
@@ -12,6 +13,7 @@ import java.nio.file.Path;
 public class EventLoggerDemo {
 
     private static final Path LOG_FILE = Path.of("logs", "app.log");
+    private static final Path ARCHIVE_DIR = Path.of("logs", "archive");
 
     public static void main(String[] args) throws IOException {
         Logger logger = Logger.getInstance();
@@ -46,6 +48,28 @@ public class EventLoggerDemo {
         section("Contents of " + LOG_FILE);
         logger.flush();
         Files.readAllLines(LOG_FILE).forEach(line -> System.out.println("  " + line));
+
+        section("Archiving");
+        Path archive = logger.archive(ARCHIVE_DIR);
+        System.out.println("On-demand archive written to " + archive);
+
+        logger.startPeriodicArchiving(ARCHIVE_DIR, Duration.ofMillis(300));
+        logger.info("Periodic archiving every 300 ms started");
+        sleep(700);
+        logger.stopPeriodicArchiving();
+        try (var files = Files.list(ARCHIVE_DIR)) {
+            System.out.println("Archive files now in " + ARCHIVE_DIR + ": " + files.count());
+        }
+
+        logger.shutdown();
+    }
+
+    private static void sleep(long millis) {
+        try {
+            Thread.sleep(millis);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
     }
 
     private static void section(String title) {

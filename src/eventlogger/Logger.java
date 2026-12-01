@@ -3,9 +3,19 @@ package eventlogger;
 import eventlogger.destination.ConsoleDestination;
 import eventlogger.destination.LogDestination;
 
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.time.Duration;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import java.util.concurrent.Executors;
+import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.TimeUnit;
 
 /**
  * Centralized application logger, implemented with the Singleton pattern.
@@ -28,6 +38,12 @@ public final class Logger {
 
     /** Every entry logged so far, oldest first. */
     private final List<LogEntry> history = new ArrayList<>();
+
+    private static final DateTimeFormatter ARCHIVE_NAME_FORMAT =
+            DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss-SSS");
+
+    /** Runs periodic archiving in the background; null when not scheduled. */
+    private ScheduledExecutorService archiveScheduler;
 
     /** Messages below this level are ignored. */
     private LogLevel minimumLevel = LogLevel.DEBUG;
@@ -113,6 +129,66 @@ public final class Logger {
     /** Removes all entries from the in-memory history. */
     public void clearHistory() {
         history.clear();
+    }
+
+    /**
+     * Saves the current history to a new archive file right away and flushes
+     * every destination. Useful before a risky operation or on shutdown.
+     *
+     * @param archiveDirectory folder for archive files (created if needed)
+     * @return the archive file that was written
+     */
+    public Path archive(Path archiveDirectory) throws IOException {
+        Files.createDirectories(archiveDirectory);
+        flush();
+        List<String> lines = new ArrayList<>();
+        for (LogEntry entry : getHistory()) {
+            lines.add(format(entry));
+        }
+        String baseName = "log-archive-" + LocalDateTime.now().format(ARCHIVE_NAME_FORMAT);
+        Path target = archiveDirectory.resolve(baseName + ".log");
+        for (int i = 1; Files.exists(target); i++) {
+            target = archiveDirectory.resolve(baseName + "-" + i + ".log");
+        }
+        return Files.write(target, lines, StandardCharsets.UTF_8);
+    }
+
+    /**
+     * Archives the history automatically every interval, on a
+     * background thread. Calling this again replaces the previous schedule.
+     */
+    public synchronized void startPeriodicArchiving(Path archiveDirectory, Duration interval) {
+        stopPeriodicArchiving();
+        archiveScheduler = Executors.newSingleThreadScheduledExecutor(runnable -> {
+            Thread thread = new Thread(runnable, "log-archiver");
+            thread.setDaemon(true);
+            return thread;
+        });
+        long millis = interval.toMillis();
+        archiveScheduler.scheduleAtFixedRate(() -> {
+            try {
+                archive(archiveDirectory);
+            } catch (IOException e) {
+                System.err.println("Logger: periodic archive failed: " + e.getMessage());
+            }
+        }, millis, millis, TimeUnit.MILLISECONDS);
+    }
+
+    /** Stops periodic archiving, if it is running. */
+    public synchronized void stopPeriodicArchiving() {
+        if (archiveScheduler != null) {
+            archiveScheduler.shutdownNow();
+            archiveScheduler = null;
+        }
+    }
+
+    /** Stops background archiving, then flushes and closes every destination. */
+    public void shutdown() {
+        stopPeriodicArchiving();
+        for (LogDestination destination : destinations) {
+            destination.flush();
+            destination.close();
+        }
     }
 
     public LogLevel getMinimumLevel() {
