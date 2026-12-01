@@ -46,12 +46,12 @@ public class EventLoggerDemo {
 
         section("History (" + logger.getHistory().size() + " entries)");
         for (LogEntry entry : logger.getHistory()) {
-            System.out.println("  " + entry.level() + ": " + entry.message());
+            System.out.println("  " + entry.timestamp() + "  " + entry.level() + ": " + entry.message());
         }
 
         section("History filtered to WARNING and above");
         for (LogEntry entry : logger.getHistory(LogLevel.WARNING)) {
-            System.out.println("  " + entry.level() + ": " + entry.message());
+            System.out.println("  " + entry.timestamp() + "  " + entry.level() + ": " + entry.message());
         }
 
         section("Contents of " + LOG_FILE);

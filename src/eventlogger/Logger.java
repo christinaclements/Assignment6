@@ -39,6 +39,9 @@ public final class Logger {
     /** Every entry logged so far, oldest first. */
     private final List<LogEntry> history = new ArrayList<>();
 
+    private static final DateTimeFormatter TIMESTAMP_FORMAT =
+            DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss.SSS");
+
     private static final DateTimeFormatter ARCHIVE_NAME_FORMAT =
             DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss-SSS");
 
@@ -64,7 +67,8 @@ public final class Logger {
         if (!level.isAtLeast(minimumLevel)) {
             return;
         }
-        LogEntry entry = new LogEntry(level, message);
+        LogEntry entry = new LogEntry(LocalDateTime.now(), level,
+                Thread.currentThread().getName(), message);
         history.add(entry);
         String line = format(entry);
         for (LogDestination destination : destinations) {
@@ -113,7 +117,8 @@ public final class Logger {
     }
 
     private String format(LogEntry entry) {
-        return "[" + entry.level() + "] " + entry.message();
+        return entry.timestamp().format(TIMESTAMP_FORMAT) + " [" + entry.level() + "] ["
+                + entry.threadName() + "] " + entry.message();
     }
 
     public void debug(String message) {
