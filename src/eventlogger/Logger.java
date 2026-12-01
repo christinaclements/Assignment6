@@ -1,5 +1,7 @@
 package eventlogger;
 
+import java.util.Objects;
+
 /**
  * Centralized application logger, implemented with the Singleton pattern.
  * The constructor is private, so the only way to get a logger is through
@@ -16,6 +18,9 @@ public final class Logger {
         private static final Logger INSTANCE = new Logger();
     }
 
+    /** Messages below this level are ignored. */
+    private LogLevel minimumLevel = LogLevel.DEBUG;
+
     private Logger() {
         // Prevent instantiation from outside this class.
     }
@@ -25,8 +30,43 @@ public final class Logger {
         return Holder.INSTANCE;
     }
 
-    /** Logs a message to the console. */
-    public void log(String message) {
-        System.out.println(message);
+    /** Logs a message with the given severity level. */
+    public void log(LogLevel level, String message) {
+        Objects.requireNonNull(level, "level");
+        if (!level.isAtLeast(minimumLevel)) {
+            return;
+        }
+        System.out.println("[" + level + "] " + message);
+    }
+
+    public void debug(String message) {
+        log(LogLevel.DEBUG, message);
+    }
+
+    public void info(String message) {
+        log(LogLevel.INFO, message);
+    }
+
+    public void warning(String message) {
+        log(LogLevel.WARNING, message);
+    }
+
+    public void error(String message) {
+        log(LogLevel.ERROR, message);
+    }
+
+    /** Logs an error together with the exception that caused it. */
+    public void error(String message, Throwable cause) {
+        log(LogLevel.ERROR, message + " - " + cause.getClass().getSimpleName()
+                + ": " + cause.getMessage());
+    }
+
+    public LogLevel getMinimumLevel() {
+        return minimumLevel;
+    }
+
+    /** Only messages at this level or more severe will be logged. */
+    public void setMinimumLevel(LogLevel minimumLevel) {
+        this.minimumLevel = Objects.requireNonNull(minimumLevel, "minimumLevel");
     }
 }

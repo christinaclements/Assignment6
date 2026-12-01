@@ -6,11 +6,24 @@ package eventlogger;
 public class EventLoggerDemo {
 
     public static void main(String[] args) {
-        Logger first = Logger.getInstance();
-        Logger second = Logger.getInstance();
+        Logger logger = Logger.getInstance();
+        System.out.println("Same instance everywhere: " + (logger == Logger.getInstance()));
 
-        System.out.println("Both references point to the same logger: " + (first == second));
-        first.log("Application started");
-        second.log("This message goes through the same instance");
+        section("Severity levels");
+        logger.debug("Loading configuration");
+        logger.info("Application started");
+        logger.warning("Disk usage at 85%");
+        logger.error("Could not connect to database", new IllegalStateException("timeout"));
+
+        section("Only WARNING and above");
+        logger.setMinimumLevel(LogLevel.WARNING);
+        logger.info("This info message is filtered out");
+        logger.warning("This warning is still shown");
+        logger.setMinimumLevel(LogLevel.DEBUG);
+    }
+
+    private static void section(String title) {
+        System.out.println();
+        System.out.println("--- " + title + " ---");
     }
 }
